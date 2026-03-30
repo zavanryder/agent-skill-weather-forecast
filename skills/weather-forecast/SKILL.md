@@ -14,7 +14,8 @@ Return a weather forecast for a location using **city** (required), optional **d
 | city   | Yes      | —       | City name |
 | days   | No       | 3       | 1–16 |
 | units  | No       | english | `english` (°F, in) or `metric` (°C, mm). Use metric only if the user prefers it. |
-| state, territory, country, province | No | — | Use to narrow or disambiguate (e.g. country for "Springfield") |
+| country | No | — | ISO 3166-1 alpha-2 code (e.g. `US`, `CA`) used to disambiguate. |
+| state / province / territory | No | — | Use to narrow or disambiguate; accepts full name or abbreviation/code when supported (e.g. `Illinois`, `IL`). |
 
 ## Steps
 
@@ -23,13 +24,15 @@ Return a weather forecast for a location using **city** (required), optional **d
 
 2. **Run the script** (preferred):
    ```bash
-   python skills/weather-forecast/scripts/fetch_forecast.py --city "CITY" [--days N] [--units english|metric] [--country CODE] [--state NAME] ...
+   python3 skills/weather-forecast/scripts/fetch_forecast.py --city "CITY" [--days N] [--units english|metric] [--country CC] [--state NAME|CODE]
    ```
+   `--province` and `--territory` are aliases for `--state`.
    Default is `--units english`. Use `--units metric` only when the user asks for Celsius/metric.
    Script prints JSON; format the result for the user using [assets/output-template.md](assets/output-template.md) and [reference.md](reference.md) (WMO codes).
 
-3. **On script failure**  
+3. **On script failure or ambiguous results**  
    If the script is missing or fails, use the HTTP APIs described in [reference.md](reference.md): geocode first, then request the forecast with the returned coordinates and timezone.
+   If the script returns `Ambiguous location`, ask the user to disambiguate with country and/or state/province/territory before retrying.
 
 ## Output
 
